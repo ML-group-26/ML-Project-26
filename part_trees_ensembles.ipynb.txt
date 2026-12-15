@@ -1,0 +1,116 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": []
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "code",
+      "execution_count": 3,
+      "metadata": {
+        "id": "4VBStC7zY5xy",
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 0
+        },
+        "outputId": "aea23f61-42b5-4e42-b769-4c03a0c23b50"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Dev ready: (95468, 40) | Regression ready: (95466, 40)\n",
+            "Features: 28 | Folds: 5\n"
+          ]
+        }
+      ],
+      "source": [
+        "import pandas as pd\n",
+        "import numpy as np\n",
+        "\n",
+        "TEAM_NO = 26\n",
+        "SEED = 2026 + TEAM_NO  # 2052\n",
+        "\n",
+        "# 1. Load + clean (same as Phase 1)\n",
+        "H1 = pd.read_csv(\"H1.csv\")\n",
+        "H2 = pd.read_csv(\"H2.csv\")\n",
+        "\n",
+        "for d, name in [(H1, \"H1\"), (H2, \"H2\")]:\n",
+        "    text_cols = [c for c in d.columns if not pd.api.types.is_numeric_dtype(d[c])]\n",
+        "    d[text_cols] = d[text_cols].apply(lambda s: s.str.strip())\n",
+        "    d.replace({\"NULL\": np.nan, \"\": np.nan}, inplace=True)\n",
+        "    d[\"hotel_source\"] = name\n",
+        "    d[\"record_id\"] = [f\"{name}_{i}\" for i in range(len(d))]\n",
+        "\n",
+        "Hotels = pd.concat([H1, H2], ignore_index=True)\n",
+        "\n",
+        "# 2. Dev only + folds  (rename the file to dev_record_ids.csv if needed)\n",
+        "dev_ids = pd.read_csv(\"dev_record_ids (1).csv\")[\"record_id\"]\n",
+        "fold_df = pd.read_csv(\"fold_ids.csv\")  # record_id, group_id, fold\n",
+        "\n",
+        "dev_df = (\n",
+        "    Hotels[Hotels[\"record_id\"].isin(dev_ids)]\n",
+        "    .merge(fold_df, on=\"record_id\", how=\"inner\")\n",
+        "    .reset_index(drop=True)\n",
+        ")\n",
+        "\n",
+        "# 3. Engineered features (no leakage)\n",
+        "nights_sum = dev_df[\"StaysInWeekendNights\"] + dev_df[\"StaysInWeekNights\"]\n",
+        "dev_df[\"is_zero_night_stay\"] = (nights_sum == 0).astype(int)\n",
+        "dev_df[\"weekend_night_ratio\"] = (dev_df[\"StaysInWeekendNights\"] / nights_sum).fillna(0)\n",
+        "dev_df[\"is_zero_guests\"] = (\n",
+        "    (dev_df[\"Adults\"] + dev_df[\"Children\"].fillna(0) + dev_df[\"Babies\"]) == 0\n",
+        ").astype(int)\n",
+        "\n",
+        "date_text = (\n",
+        "    dev_df[\"ArrivalDateYear\"].astype(str) + \"-\"\n",
+        "    + dev_df[\"ArrivalDateMonth\"].astype(str) + \"-\"\n",
+        "    + dev_df[\"ArrivalDateDayOfMonth\"].astype(str)\n",
+        ")\n",
+        "dev_df[\"arrival_weekday\"] = pd.to_datetime(date_text, format=\"%Y-%B-%d\").dt.dayofweek\n",
+        "dev_df[\"has_agent\"] = dev_df[\"Agent\"].notna().astype(int)\n",
+        "\n",
+        "# 4. Allowed columns (Reduced set, booking-time only)\n",
+        "FEATURE_COLS = [\n",
+        "    \"hotel_source\", \"LeadTime\", \"ArrivalDateYear\", \"ArrivalDateMonth\",\n",
+        "    \"ArrivalDateWeekNumber\", \"ArrivalDateDayOfMonth\", \"StaysInWeekendNights\",\n",
+        "    \"StaysInWeekNights\", \"Adults\", \"Children\", \"Babies\", \"Meal\", \"Country\",\n",
+        "    \"MarketSegment\", \"DistributionChannel\", \"IsRepeatedGuest\", \"PreviousCancellations\",\n",
+        "    \"PreviousBookingsNotCanceled\", \"ReservedRoomType\", \"DepositType\",\n",
+        "    \"CustomerType\", \"RequiredCarParkingSpaces\", \"TotalOfSpecialRequests\",\n",
+        "    \"weekend_night_ratio\", \"arrival_weekday\", \"has_agent\",\n",
+        "    \"is_zero_night_stay\", \"is_zero_guests\",\n",
+        "]\n",
+        "\n",
+        "# 5. CV splits from the ready-made folds\n",
+        "def make_splits(df):\n",
+        "    return [\n",
+        "        (np.where(df[\"fold\"] != f)[0], np.where(df[\"fold\"] == f)[0])\n",
+        "        for f in sorted(df[\"fold\"].unique())\n",
+        "    ]\n",
+        "\n",
+        "cv_splits_dev = make_splits(dev_df)\n",
+        "\n",
+        "# (Person 3 doesn't use the 10k subset, so it is skipped here.)\n",
+        "\n",
+        "# 6. Regression data: drop invalid ADR rows, then REBUILD the splits\n",
+        "reg_df = dev_df[dev_df[\"ADR\"].between(0, 1000)].reset_index(drop=True)\n",
+        "cv_splits_reg = make_splits(reg_df)\n",
+        "\n",
+        "print(f\"Dev ready: {dev_df.shape} | Regression ready: {reg_df.shape}\")\n",
+        "print(f\"Features: {len(FEATURE_COLS)} | Folds: {len(cv_splits_dev)}\")\n"
+      ]
+    }
+  ]
+}
