@@ -1,0 +1,7 @@
+Task,Model,Best_Params,Train_Score,CV_Mean,CV_Std,Fit_Time_s,Predict_Time_s
+Classification,KNeighborsClassifier,"{'model__n_neighbors': 35, 'model__p': 1, 'model__weights': 'distance'}",0.9996,0.7478,0.0287,0.232,3.266
+Classification,LinearSVC,"{'model__C': 0.01, 'model__class_weight': 'balanced'}",0.8081,0.7883,0.011,0.879,0.107
+Classification,SVC (Kernel),"{'model__C': 10, 'model__gamma': 0.01, 'model__kernel': 'rbf'}",0.8639,0.8077,0.0125,5.684,1.542
+Regression,KNeighborsRegressor,"{'model__n_neighbors': 5, 'model__p': 1, 'model__weights': 'distance'}",0.0087,20.1809,0.733,0.23,2.453
+Regression,LinearSVR,"{'model__C': 10, 'model__epsilon': 5.0}",21.1776,22.4801,1.1875,0.567,0.05
+Regression,SVR (Kernel),"{'model__C': 50, 'model__epsilon': 5.0, 'model__gamma': 'scale', 'model__kernel': 'rbf'}",10.731,15.337,0.7268,9.628,2.409
