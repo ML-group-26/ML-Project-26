@@ -1,0 +1,11 @@
+task,model,best_cv_macro_f1,best_params,search_seconds,n_candidates,best_cv_mae
+clf,Decision Tree,0.8209659932182953,"{'model__max_depth': 16, 'model__min_samples_leaf': 5}",67.55560726600015,6,
+clf,Random Forest,0.8414080028277391,"{'model__max_features': 0.7, 'model__min_samples_leaf': 3, 'model__n_estimators': 100}",823.3598268280002,8,
+clf,Bagging,0.8373805156671752,"{'model__max_samples': 0.7, 'model__n_estimators': 50}",501.7873822079996,4,
+clf,AdaBoost,0.7326703206269874,"{'model__learning_rate': 0.5, 'model__n_estimators': 100}",279.2999180429997,4,
+clf,Gradient Boosting,0.8186728315700098,"{'model__learning_rate': 0.1, 'model__max_depth': 3, 'model__n_estimators': 100}",852.1540823120004,8,
+reg,Decision Tree,,"{'model__max_depth': None, 'model__min_samples_leaf': 5}",66.88434235099976,6,13.354135124419523
+reg,Random Forest,,"{'model__max_features': 0.7, 'model__min_samples_leaf': 1, 'model__n_estimators': 100}",932.8326615699998,8,10.209572796308256
+reg,Bagging,,"{'model__max_samples': 1.0, 'model__n_estimators': 50}",593.2252317370003,4,10.484094604043621
+reg,AdaBoost,,"{'model__learning_rate': 0.05, 'model__n_estimators': 50}",563.4692301989999,4,27.718889474703694
+reg,Gradient Boosting,,"{'model__learning_rate': 0.1, 'model__max_depth': 3, 'model__n_estimators': 100}",839.7111044969988,8,18.070445451497374
