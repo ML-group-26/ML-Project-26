@@ -1,0 +1,5 @@
+model,best_params
+Logistic L2 (tuned),{'model__C': 10}
+Ridge (tuned),{'model__alpha': 100}
+Lasso (tuned),{'model__alpha': 0.01}
+ElasticNet (tuned),"{'model__alpha': 0.01, 'model__l1_ratio': 0.9}"
